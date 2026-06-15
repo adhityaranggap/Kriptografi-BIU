@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kriptografi Pembayaran Digital — Bina Insani University</title>
+<style>
+:root{
+  --G:#1B7A3D;--GD:#0F5C2E;--GS:#E5F2E9;
+  --Y:#F4C20D;--YD:#C99A00;
+  --B:#1565C0;--BS:#E3F0FB;
+  --ink:#14241c;--mut:#5c6b62;--ln:#d7e3da;
+  --ok:#1B9E4B;--bad:#D32F2F;--warn:#E8A100;
+  --card:#fff;--bg:#F3F7F4;
+  --tbg:#0d1411;--tg:#5fe08a;--tr:#ff6b6b;--td:#7d9488;--ty:#ffd54a;
+  --r:14px;
+  --mono:'SF Mono',ui-monospace,'Cascadia Mono',Consolas,'Courier New',monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+
+/* header */
+header{display:flex;align-items:center;gap:16px;padding:18px 22px;background:linear-gradient(100deg,var(--G),var(--GD));border-radius:var(--r);color:#fff;box-shadow:0 6px 20px rgba(15,92,46,.18)}
+.seal{flex:0 0 54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2ea35a,#147a37);border:3px solid var(--Y);display:grid;place-items:center;font-weight:800;color:var(--Y);font-size:15px}
+.brand h1{margin:0;font-size:14px;letter-spacing:2px;font-weight:800;color:var(--Y)}
+.brand p{margin:2px 0 0;font-size:17px;font-weight:700}
+.brand small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+
+/* tabs */
+.tabs{display:flex;gap:7px;margin:20px 0 0;flex-wrap:wrap}
+.tab{appearance:none;border:1px solid var(--ln);background:var(--card);color:var(--ink);font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--ln)}
+.tab:hover{border-color:var(--G)}
+.tab.active{background:var(--G);color:#fff;border-color:var(--G);box-shadow:0 4px 12px rgba(27,122,61,.25)}
+.tab.active .dot{background:var(--Y)}
+.tab.quiz-tab.active{background:var(--B);border-color:var(--B)}
+.tab.quiz-tab.active .dot{background:#fff}
+
+.panel{display:none;margin-top:18px}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:20px}
+.card h2{margin:0 0 4px;font-size:17px}
+.lead{margin:0 0 16px;color:var(--mut);font-size:13.5px}
+.intro{font-size:14px;color:var(--mut);margin:0 0 16px;max-width:760px}
+
+label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:13px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+input[type=text],input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:9px;font-size:15px;font-family:var(--mono);background:#fbfdfb}
+input:focus{outline:none;border-color:var(--G);box-shadow:0 0 0 3px var(--GS)}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+
+.btn{appearance:none;border:none;border-radius:10px;font-weight:800;font-size:14px;padding:11px 17px;cursor:pointer;transition:.15s}
+.btn-primary{background:var(--G);color:#fff}.btn-primary:hover{background:var(--GD)}
+.btn-yellow{background:var(--Y);color:#3a2e00}.btn-yellow:hover{background:var(--YD);color:#fff}
+.btn-blue{background:var(--B);color:#fff}
+.btn-ghost{background:#fff;color:var(--G);border:1px solid var(--ln)}.btn-ghost:hover{border-color:var(--G)}
+.btn-sm{padding:7px 11px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+
+.chk{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13.5px;font-weight:600}
+.chk input{width:17px;height:17px;accent-color:var(--bad)}
+.kv{font-family:var(--mono);font-size:12.5px;background:#f5f9f6;border:1px solid var(--ln);border-radius:9px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;word-break:break-word;color:#243029}
+.kv b{color:var(--GD)}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:20px;background:var(--GS);color:var(--GD);margin-bottom:6px}
+.hint{font-size:12.5px;color:var(--mut);margin-top:10px;border-left:3px solid var(--Y);padding:6px 0 6px 12px;background:#fffdf3}
+.cert{border:2px dashed var(--G);border-radius:12px;padding:14px;background:linear-gradient(180deg,#fff,#f3faf5);margin-top:14px;font-family:var(--mono);font-size:12.5px}
+.cert .sl{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ln);padding-bottom:8px;margin-bottom:8px}
+.cert .sl span{font-family:var(--sans);font-weight:800;color:var(--GD);letter-spacing:1px}
+.stamp{font-family:var(--sans);font-weight:800;color:var(--bad);border:2px solid var(--bad);border-radius:8px;padding:2px 8px;font-size:11px;transform:rotate(-4deg)}
+.checklist .step{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;background:#fff;transition:.2s}
+.step .ico{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#eef3ef;color:var(--mut)}
+.step .body{font-size:13.5px}.step .body b{display:block;font-size:14px}.step .body small{color:var(--mut);font-family:var(--mono);font-size:12px}
+.step.pass{border-color:var(--ok);background:#f1fbf4}.step.pass .ico{background:var(--ok);color:#fff}
+.step.fail{border-color:var(--bad);background:#fdf1f1}.step.fail .ico{background:var(--bad);color:#fff}
+.step.run .ico{background:var(--Y);color:#3a2e00}
+.result{margin-top:14px;border-radius:11px;padding:15px 17px;font-weight:800;font-size:15px;display:none;align-items:center;gap:11px}
+.result.show{display:flex}.result.valid{background:#e8f8ee;color:var(--ok);border:1px solid var(--ok)}.result.reject{background:#fdeaea;color:var(--bad);border:1px solid var(--bad)}
+.result .big{font-size:26px}.result small{display:block;font-weight:600;font-size:13px;color:var(--ink);margin-top:2px}
+.terminal{background:var(--tbg);border-radius:12px;margin-top:18px;overflow:hidden;border:1px solid #04140c}
+.term-bar{background:#1a241f;padding:9px 14px;display:flex;align-items:center;gap:8px}
+.term-bar .d{width:11px;height:11px;border-radius:50%}
+.term-bar .r{background:#ff5f56}.term-bar .y{background:#ffbd2e}.term-bar .g{background:#27c93f}
+.term-bar span{color:#8aa094;font-size:12px;font-family:var(--mono);margin-left:8px}
+#console{font-family:var(--mono);font-size:12px;color:var(--tg);padding:13px 15px;height:220px;overflow-y:auto;line-height:1.65;white-space:pre-wrap}
+#console .dim{color:var(--td)} #console .err{color:var(--tr)} #console .warn{color:var(--ty)} #console .ok{color:var(--tg)} #console .prompt{color:#4f8a6a}
+/* Guide */
+.acc{border:1px solid var(--ln);border-radius:11px;margin-bottom:10px;overflow:hidden;background:#fff}
+.acc>.head{width:100%;text-align:left;padding:14px 16px;background:#fff;border:none;font-weight:700;font-size:14.5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acc>.head:hover{background:var(--GS)}.acc>.head .chev{transition:.2s;color:var(--G);font-weight:800}
+.acc.open>.head .chev{transform:rotate(90deg)}
+.acc .acc-body{display:none;padding:0 16px 16px;font-size:13.5px;color:#2a352e}.acc.open .acc-body{display:block;animation:fade .2s}
+.acc .acc-body p{margin:7px 0}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--G);color:#fff;font-size:12px;font-weight:800;margin-right:5px}
+.fi{font-family:var(--mono);background:#f5f9f6;border:1px solid var(--ln);border-radius:6px;padding:2px 7px;font-size:12.5px;color:var(--GD);display:inline-block;margin:1px 0}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:8px 0}
+@media(max-width:700px){.pillars{grid-template-columns:1fr}}
+.pillar{border-radius:11px;padding:13px;color:#fff}
+.pillar b{display:block;font-size:14px;margin-bottom:3px}.pillar small{font-size:12px;opacity:.95;line-height:1.5}
+.p-auth{background:var(--Y);color:#3a2e00}.p-int{background:var(--B)}.p-conf{background:var(--G)}
+/* Example stepper */
+.stepbars{display:flex;gap:5px;margin:6px 0 15px}
+.stepbars .b{flex:1;height:5px;border-radius:5px;background:var(--ln);transition:.2s}
+.stepbars .b.done{background:var(--G)}.stepbars .b.cur{background:var(--Y)}
+.excard{border:1px solid var(--ln);border-radius:11px;padding:19px;background:linear-gradient(180deg,#fff,#f6faf7);min-height:220px}
+.excard .etag{font-size:11.5px;font-weight:800;color:var(--GD);letter-spacing:.5px}
+.excard h3{margin:5px 0 11px;font-size:19px}
+.excard .formula{font-family:var(--mono);font-size:18px;background:#0f5c2e;color:#fff;border-radius:9px;padding:13px 15px;text-align:center}
+.excard .why{margin-top:13px;font-size:13.5px;color:#36433b}
+.excard .val{margin-top:11px;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--GD);background:var(--GS);border-radius:8px;padding:9px 12px;display:inline-block}
+.excard .val.final{background:#e8f8ee;border:1px solid var(--ok);color:var(--ok)}
+/* Practice */
+.ptypes{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.ptype{font-size:12.5px;font-weight:700;border:1px solid var(--ln);background:#fff;border-radius:20px;padding:6px 13px;cursor:pointer}
+.ptype.active{background:var(--B);color:#fff;border-color:var(--B)}
+.prob{border:1px solid var(--ln);border-radius:11px;padding:17px;background:#fff;margin-top:8px}
+.prob .ptitle{font-size:11.5px;font-weight:800;letter-spacing:.5px;color:var(--B);text-transform:uppercase}
+.prob .pbody{font-size:14.5px;margin:7px 0 13px;line-height:1.6}
+.choices{display:flex;gap:9px;flex-wrap:wrap}
+.fb{margin-top:13px;border-radius:9px;padding:11px 13px;font-weight:700;font-size:13.5px;display:none}
+.fb.show{display:block}.fb.ok{background:#e8f8ee;color:var(--ok);border:1px solid var(--ok)}.fb.bad{background:#fdeaea;color:var(--bad);border:1px solid var(--bad)}
+.box{margin-top:11px;border-radius:9px;padding:12px 14px;font-size:13px;display:none}.box.show{display:block}
+.hintbox{background:#fffdf3;border:1px solid var(--Y);color:#5b4a00}.hintbox ul{margin:5px 0 0;padding-left:18px}.hintbox li{margin:4px 0}
+.solbox{background:var(--BS);border:1px solid var(--B);color:#0d3a6b}
+.score-pill{font-size:13px;font-weight:700;color:var(--mut);margin-left:auto}
+
+/* ======================= NPM QUIZ ======================= */
+.quiz-idle-card{max-width:560px;margin:0 auto;padding:30px;background:var(--card);border-radius:var(--r);border:1px solid var(--ln)}
+.quiz-idle-card h2{margin:0 0 6px;font-size:22px;color:var(--B)}
+.quiz-idle-card .sub{color:var(--mut);font-size:14px;margin:0 0 20px}
+.quiz-meta{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.quiz-meta .pill{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:var(--BS);color:var(--B);border-radius:20px;padding:6px 12px}
+.quiz-divider{height:1px;background:var(--ln);margin:18px 0}
+
+/* progress */
+.qprog{display:flex;gap:8px;align-items:center;margin-bottom:18px}
+.qprog .dot{width:34px;height:34px;border-radius:50%;background:var(--ln);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--mut);transition:.2s;border:2px solid transparent}
+.qprog .dot.done{background:var(--G);color:#fff;border-color:var(--GD)}
+.qprog .dot.cur{background:var(--B);color:#fff;border-color:var(--B);box-shadow:0 0 0 3px var(--BS)}
+.qprog .dot.wrong{background:var(--bad);color:#fff;border-color:#a01818}
+.qprog .line{flex:1;height:3px;background:var(--ln);border-radius:3px;transition:.3s}
+.qprog .line.done{background:var(--G)}
+
+/* question card */
+.qcard{border:1px solid var(--ln);border-radius:var(--r);background:var(--card);overflow:hidden}
+.qcard .qhead{padding:14px 18px 12px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:12px}
+.qcard .qnum{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--mut)}
+.qtypebadge{font-size:11px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:20px}
+.badge-findD{background:#E8F4FF;color:var(--B)}
+.badge-verify{background:#FFF3CD;color:#7a5500}
+.badge-decision{background:#E8F8EE;color:var(--GD)}
+.qcard .qbody{padding:18px;font-size:14.5px;line-height:1.65}
+.qcard .qans{padding:0 18px 18px}
+.q-input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.q-input-row input{max-width:180px;font-size:18px;font-weight:700;text-align:center}
+.q-choice-btns{display:flex;gap:10px;flex-wrap:wrap}
+.qfb{padding:14px 18px;border-top:1px solid var(--ln);font-weight:700;font-size:14px;display:none}
+.qfb.show{display:block}.qfb.ok{background:#e8f8ee;color:var(--ok)}.qfb.bad{background:#fdeaea;color:var(--bad)}
+.qhint-area{padding:0 18px 12px;display:none}.qhint-area.show{display:block}
+.qhint-inner{background:#fffdf3;border:1px solid var(--Y);border-radius:9px;padding:12px 14px;font-size:13px;color:#5b4a00}
+.qhint-inner ul{margin:5px 0 0;padding-left:18px}.qhint-inner li{margin:5px 0;line-height:1.6}
+.qhint-inner .mono{font-family:var(--mono);background:#fff8df;padding:2px 6px;border-radius:4px;font-size:12.5px}
+.qactions{padding:14px 18px;border-top:1px solid var(--ln);display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+
+/* done */
+.done-hero{text-align:center;padding:24px;border-radius:var(--r);margin-bottom:18px}
+.done-hero.pass{background:linear-gradient(135deg,#e8f8ee,#c8f0d8);border:1px solid var(--ok)}
+.done-hero.partial{background:linear-gradient(135deg,#fffdf3,#fff3cd);border:1px solid var(--Y)}
+.done-hero.low{background:linear-gradient(135deg,#fdeaea,#fcc);border:1px solid var(--bad)}
+.done-score{font-size:56px;font-weight:800;line-height:1}
+.done-label{font-size:16px;font-weight:700;margin-top:6px}
+.done-sub{font-size:13px;color:var(--mut);margin-top:4px}
+.review-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.review-table th{background:var(--GS);color:var(--GD);font-weight:700;padding:9px 12px;text-align:left;font-size:12px;letter-spacing:.4px}
+.review-table td{padding:9px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+.review-table tr:last-child td{border-bottom:none}
+.badge-ok{color:var(--ok);font-weight:800}.badge-bad{color:var(--bad);font-weight:800}
+.code-box{font-family:var(--mono);font-size:14px;font-weight:700;background:#0d1411;color:#5fe08a;border-radius:11px;padding:16px 18px;letter-spacing:.8px;margin-top:12px;word-break:break-all;border:1px solid #1a3028}
+.code-label{font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.teacher-panel{background:var(--BS);border:1px solid var(--B);border-radius:11px;padding:16px;margin-top:12px;font-size:13.5px}
+.teacher-panel h4{margin:0 0 10px;color:var(--B);font-size:15px}
+.teacher-table{width:100%;border-collapse:collapse;font-size:13px}
+.teacher-table td{padding:6px 10px;border-bottom:1px solid #cce0f7}
+.teacher-table td:first-child{font-weight:700;color:var(--B);width:40px}
+.sol-expand{font-size:12px;font-weight:600;color:var(--B);cursor:pointer;text-decoration:underline}
+
+footer{margin-top:30px;text-align:center;font-size:12px;color:var(--mut)}
+.footbar{height:6px;border-radius:6px;margin:22px 0 10px;background:linear-gradient(90deg,var(--G) 0 55%,var(--Y) 55% 100%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="seal">BIU</div>
+  <div class="brand">
+    <h1>BINA INSANI UNIVERSITY</h1>
+    <p>Belajar Interaktif — Kriptografi Pembayaran Digital</p>
+    <small>Panduan · Contoh · Simulasi · Latihan Bebas · Kuis Personal (NPM)</small>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="guide"><span class="dot"></span>📘 Panduan</button>
+  <button class="tab" data-tab="example"><span class="dot"></span>🔢 Contoh</button>
+  <button class="tab" data-tab="cert"><span class="dot"></span>📜 Sertifikat</button>
+  <button class="tab" data-tab="pay"><span class="dot"></span>💳 Pembayaran</button>
+  <button class="tab" data-tab="practice"><span class="dot"></span>🧠 Latihan</button>
+  <button class="tab quiz-tab" data-tab="quiz"><span class="dot"></span>🎓 Kuis NPM</button>
+</div>
+
+<!-- =================== PANDUAN =================== -->
+<section class="panel active" id="panel-guide">
+<p class="intro">Mulai dari sini. Pahami <b>konsep</b> → lihat <b>Contoh</b> terbimbing → coba di <b>Simulasi</b> → uji di <b>Latihan</b> → kerjakan <b>Kuis NPM</b> untuk nilai.</p>
+<div class="acc open"><button class="head">🛡️ Tiga Pilar Keamanan Transaksi <span class="chev">›</span></button><div class="acc-body">
+<p>Keamanan e-commerce tidak bertumpu pada satu rumus, melainkan pada <b>rantai kepercayaan (Trust Chain)</b>. Jika satu pilar gagal, transaksi otomatis ditolak.</p>
+<div class="pillars"><div class="pillar p-auth"><b>Autentikasi</b><small>Sertifikat Digital + CA. Memastikan lawan bicara asli, mencegah Man-in-the-Middle &amp; non-repudiation.</small></div><div class="pillar p-int"><b>Integritas</b><small>Hash + Tanda Tangan. Memastikan nominal/data tidak diubah penyerang di tengah jalan.</small></div><div class="pillar p-conf"><b>Kerahasiaan</b><small>Enkripsi (RSA/AES). Memastikan nomor kartu &amp; PIN tidak bisa diintip penyadap.</small></div></div>
+</div></div>
+<div class="acc"><button class="head">📜 Sertifikat Digital &amp; PKI <span class="chev">›</span></button><div class="acc-body">
+<p>Sertifikat digital <b>mengikat identitas</b> dengan <b>kunci publik</b>, disahkan oleh <b>Certificate Authority (CA)</b> — ibarat "paspor digital".</p>
+<p>Format: <span class="fi">Cert = { Identity, PublicKey, Signature‑CA }</span></p>
+<p><b>Use case:</b> HTTPS agar browser yakin situs bank yang dikunjungi asli (mencegah phishing).</p>
+</div></div>
+<div class="acc"><button class="head">🔑 RSA — Menyiapkan Kunci (4 Langkah) <span class="chev">›</span></button><div class="acc-body">
+<p><span class="num">1</span><b>Pilih dua prima</b> p dan q (harus berbeda dan cukup besar).</p>
+<p><span class="num">2</span><b>Modulus:</b> <span class="fi">n = p × q</span></p>
+<p><span class="num">3</span><b>Totient:</b> <span class="fi">φ(n) = (p−1)(q−1)</span></p>
+<p><span class="num">4</span><b>Kunci publik &amp; privat:</b> pilih e coprime dengan φ(n), cari d sehingga <span class="fi">e × d ≡ 1 (mod φ)</span>. Publik = (e, n), privat = (d, n).</p>
+</div></div>
+<div class="acc"><button class="head">✍️ Tanda Tangan &amp; Verifikasi <span class="chev">›</span></button><div class="acc-body">
+<p><b>Menandatangani</b> (kunci privat): <span class="fi">S = H(m)<sup>d</sup> mod n</span></p>
+<p><b>Memverifikasi</b> (kunci publik): <span class="fi">H(m) = S<sup>e</sup> mod n</span></p>
+<p>Jika hasil verifikasi sama persis dengan hash pesan asli → pesan <b>utuh</b> dan benar dari pemilik kunci privat.</p>
+<p><b>Metode square-and-multiply:</b> daripada mengalikan S sebanyak e kali, kita pakai representasi biner e untuk mengurangi jumlah operasi. Contoh: e = 7 = (111)₂ → S⁷ = S⁴ × S² × S¹ mod n.</p>
+</div></div>
+<div class="acc"><button class="head">💳 Alur Pembayaran Digital <span class="chev">›</span></button><div class="acc-body">
+<p><b>Sisi klien:</b> enkripsi data kartu <span class="fi">C = m<sup>e</sup> mod n</span>, tandatangani nominal <span class="fi">S = H(nominal)<sup>d</sup> mod n</span>, kirim paket <span class="fi">{ C, S, Cert }</span>.</p>
+<p><b>Bank memvalidasi 4 langkah:</b> (1) verifikasi sertifikat CA → (2) ekstrak public key klien → (3) verifikasi signature → (4) dekripsi data. Ditambah pemeriksaan <b>anti-fraud</b> atas nominal.</p>
+</div></div>
+<div class="acc"><button class="head">🌐 Simulasi Kelas vs Dunia Nyata (EMV) <span class="chev">›</span></button><div class="acc-body">
+<p><b>Di kelas:</b> RSA sederhana dengan prima kecil, CA hardcoded, satu algoritma untuk pemahaman matematis.</p>
+<p><b>Dunia nyata (chip EMV):</b> kartu menghasilkan kode dinamis <b>ARQC</b> per transaksi; data dikirim dengan kriptografi <b>simetris (AES/3DES)</b> yang jauh lebih cepat; RSA hanya dipakai di awal sesi untuk autentikasi chip. Ini disebut <b>kriptografi hybrid</b>.</p>
+</div></div>
+</section>
+
+<!-- =================== CONTOH =================== -->
+<section class="panel" id="panel-example">
+<p class="intro">Penyelesaian terbimbing 7 langkah — dari pemilihan prima hingga verifikasi tanda tangan CA. Klik <b>Langkah berikutnya</b> untuk menelusuri tiap perhitungan beserta alasannya.</p>
+<div class="card">
+  <span class="tag">CONTOH TERBIMBING · SETUP &amp; TANDA TANGAN CA</span>
+  <div class="stepbars" id="exBars"></div>
+  <div class="excard" id="exCard"></div>
+  <div class="row" style="margin-top:15px">
+    <button class="btn btn-ghost btn-sm" id="exPrev">‹ Sebelumnya</button>
+    <button class="btn btn-primary" id="exNext">Langkah berikutnya ›</button>
+    <button class="btn btn-ghost btn-sm" id="exReset">Ulang dari awal</button>
+  </div>
+</div>
+</section>
+
+<!-- =================== SERTIFIKAT =================== -->
+<section class="panel" id="panel-cert">
+<div class="grid">
+  <div class="card">
+    <span class="tag">FASE 1 · OTORITAS (CA)</span><h2>Generate Sertifikat &amp; Tanda Tangan CA</h2>
+    <p class="lead">CA mengikat identitas klien dengan kunci publiknya, lalu menandatanganinya.</p>
+    <label>Nama Pengguna (Identitas)</label>
+    <input type="text" id="identity" value="UserA" placeholder="mis. UserA">
+    <div class="row"><button class="btn btn-primary" id="genCert">Generate Signature CA</button><button class="btn btn-ghost btn-sm" id="seeKeys">Lihat Kunci CA</button></div>
+    <div class="hint">Tanda tangan: <b>S = H(m)<sup>d</sup> mod n</b> · Verifikasi: <b>H(m) = S<sup>e</sup> mod n</b></div>
+    <div class="kv" id="caKeys" style="display:none"></div>
+  </div>
+  <div class="card">
+    <span class="tag">HASIL</span><h2>Sertifikat Digital Klien</h2>
+    <p class="lead">Jika hasil verifikasi sama persis dengan hash, sertifikat dinyatakan <b>VALID</b>.</p>
+    <div id="certOut" class="kv">Belum ada sertifikat. Klik <b>Generate Signature CA</b>.</div>
+    <div id="certBox"></div>
+  </div>
+</div>
+</section>
+
+<!-- =================== PEMBAYARAN =================== -->
+<section class="panel" id="panel-pay">
+<div class="grid">
+  <div class="card">
+    <span class="tag">FASE 2 · TRANSAKSI</span><h2>Simulasi Transaksi EMV</h2>
+    <p class="lead">Klien mengenkripsi data kartu (kerahasiaan) dan menandatangani nominal (integritas).</p>
+    <label>Data Kartu (angka, &lt; 221)</label><input type="number" id="cardData" value="45" min="2" max="220">
+    <label>Nominal Transaksi (Rp)</label><input type="number" id="nominal" value="250000" min="1">
+    <div class="row"><button class="btn btn-ghost btn-sm" data-nominal="250000">Wajar · 250k</button><button class="btn btn-ghost btn-sm" data-nominal="1500000">1.5 jt</button><button class="btn btn-yellow btn-sm" data-nominal="999999999">Ekstrem · 999jt</button></div>
+    <label>Batas Anti-Fraud (Rp)</label><input type="number" id="threshold" value="10000000" min="1">
+    <div class="chk"><input type="checkbox" id="mitm"><label for="mitm" style="margin:0;text-transform:none;letter-spacing:0;color:var(--ink)">Simulasikan serangan MITM</label></div>
+    <div class="row" style="margin-top:16px"><button class="btn btn-primary" id="runPay">▶ Simulasikan Transaksi</button><button class="btn btn-ghost btn-sm" id="clearLog">Bersihkan Log</button></div>
+    <div class="hint">Coba nominal <b>999.999.999</b> → Fraud. Centang <b>MITM</b> → integritas gagal.</div>
+  </div>
+  <div class="card">
+    <span class="tag">SISI BANK</span><h2>4 Langkah Validasi + Anti-Fraud</h2>
+    <div class="checklist" id="checklist">
+      <div class="step" data-step="1"><div class="ico">1</div><div class="body"><b>Verifikasi Sertifikat CA</b><small>S<sup>e</sup> mod n ≟ H(identitas)</small></div></div>
+      <div class="step" data-step="2"><div class="ico">2</div><div class="body"><b>Ekstrak Public Key Klien</b><small>(e, n) dari sertifikat</small></div></div>
+      <div class="step" data-step="3"><div class="ico">3</div><div class="body"><b>Verifikasi Signature (Integritas)</b><small>S<sup>e</sup> mod n ≟ H(nominal)</small></div></div>
+      <div class="step" data-step="4"><div class="ico">4</div><div class="body"><b>Dekripsi Data (Kerahasiaan)</b><small>C<sup>d</sup> mod n → data kartu</small></div></div>
+      <div class="step" data-step="5"><div class="ico">5</div><div class="body"><b>Pemeriksaan Anti-Fraud</b><small>nominal ≤ batas &amp; tanpa anomali</small></div></div>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+<div class="terminal"><div class="term-bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span>console — payment_gateway.log</span></div><div id="console"><span class="prompt">$</span> <span class="dim">menunggu transaksi…</span></div></div>
+</section>
+
+<!-- =================== LATIHAN BEBAS =================== -->
+<section class="panel" id="panel-practice">
+<p class="intro">Latihan bebas — soal digenerate acak. Gunakan <b>Petunjuk bertahap</b> kalau buntu. Tujuannya bukan hanya menjawab benar, tapi <b>memahami cara berpikir</b>.</p>
+<div class="card">
+  <div class="ptypes">
+    <button class="ptype active" data-gen="any">Acak</button>
+    <button class="ptype" data-gen="0">Cari kunci d</button>
+    <button class="ptype" data-gen="1">Verifikasi tanda tangan</button>
+    <button class="ptype" data-gen="2">Ambil keputusan</button>
+    <span class="score-pill" id="freeScore">Skor: 0 / 0</span>
+  </div>
+  <div class="prob" id="prob"></div>
+  <div class="fb" id="fb"></div>
+  <div class="box hintbox" id="hintbox"></div>
+  <div class="box solbox" id="solbox"></div>
+  <div class="row" style="margin-top:13px">
+    <button class="btn btn-yellow btn-sm" id="btnHint">💡 Petunjuk</button>
+    <button class="btn btn-blue btn-sm" id="btnSol">Lihat Penyelesaian</button>
+    <button class="btn btn-ghost btn-sm" id="btnNew">↻ Soal Baru</button>
+  </div>
+</div>
+</section>
+
+<!-- =================== KUIS NPM =================== -->
+<section class="panel" id="panel-quiz">
+
+  <!-- IDLE: start screen -->
+  <div id="quiz-idle">
+    <div class="quiz-idle-card">
+      <h2>🎓 Kuis Personal (NPM)</h2>
+      <p class="sub">Setiap mahasiswa mendapat 5 soal berbeda yang di-generate dari NPM-nya sendiri. Tidak bisa menyalin jawaban teman.</p>
+      <div class="quiz-meta">
+        <div class="pill">📝 5 Soal</div>
+        <div class="pill">⏱️ ~15 menit</div>
+        <div class="pill">🔐 Kode untuk dikumpulkan</div>
+      </div>
+      <div class="quiz-divider"></div>
+      <label>NPM (Nomor Pokok Mahasiswa)</label>
+      <input type="text" id="quizNpm" placeholder="Contoh: 2201234567" maxlength="20" style="font-size:18px;letter-spacing:1px">
+      <label>Nama Mahasiswa (opsional)</label>
+      <input type="text" id="quizName" placeholder="Nama lengkap">
+      <div class="chk" style="margin-top:14px">
+        <input type="checkbox" id="teacherMode">
+        <label for="teacherMode" style="margin:0;text-transform:none;letter-spacing:0;color:var(--ink)">Mode Pengajar — tampilkan kunci jawaban untuk NPM yang diinput</label>
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn btn-blue" id="btnStartQuiz" style="font-size:15px;padding:14px 22px">▶ Mulai Kuis</button>
+      </div>
+      <div id="quizStartErr" style="display:none;margin-top:10px;color:var(--bad);font-weight:700;font-size:13.5px"></div>
+    </div>
+  </div>
+
+  <!-- RUNNING: one question at a time -->
+  <div id="quiz-running" style="display:none">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap">
+      <div style="font-size:13px;font-weight:700;color:var(--mut)">NPM: <span id="qNpmLabel" style="color:var(--B)"></span></div>
+      <div style="font-size:13px;font-weight:700;color:var(--mut)">Soal <span id="qNumLabel" style="color:var(--ink)"></span> dari 5</div>
+      <button class="btn btn-ghost btn-sm" id="btnAbortQuiz" style="margin-left:auto">✕ Batalkan Kuis</button>
+    </div>
+    <div class="qprog" id="qProg"></div>
+    <div class="qcard" id="qCard">
+      <div class="qhead">
+        <div class="qnum" id="qCardNum"></div>
+        <div class="qtypebadge" id="qTypeBadge"></div>
+      </div>
+      <div class="qbody" id="qBody"></div>
+      <div class="qans" id="qAns"></div>
+      <div class="qfb" id="qFb"></div>
+      <div class="qhint-area" id="qHintArea"><div class="qhint-inner" id="qHintInner"></div></div>
+      <div class="qactions">
+        <button class="btn btn-yellow btn-sm" id="qBtnHint">💡 Petunjuk</button>
+        <button class="btn btn-ghost btn-sm" id="qBtnSol">Lihat Solusi</button>
+        <button class="btn btn-blue" id="qBtnNext" disabled style="margin-left:auto">Soal Berikutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONE: summary + code -->
+  <div id="quiz-done" style="display:none">
+    <div class="done-hero" id="doneHero">
+      <div class="done-score" id="doneScore"></div>
+      <div class="done-label" id="doneLabel"></div>
+      <div class="done-sub" id="doneSub"></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">REKAP JAWABAN</span>
+        <table class="review-table" id="reviewTable"></table>
+      </div>
+      <div class="card">
+        <span class="tag">KODE PENGUMPULAN</span>
+        <p class="lead" style="margin-bottom:8px">Salin kode ini dan kumpulkan kepada dosen bersama nama &amp; NPM.</p>
+        <div class="code-label">KODE KUIS</div>
+        <div class="code-box" id="doneCode"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary btn-sm" id="btnCopyCode">📋 Salin Kode</button>
+          <button class="btn btn-ghost btn-sm" id="btnRetake">↻ Kuis Ulang</button>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--mut)">Kode berisi NPM, skor, pola jawaban, dan checksum verifikasi yang tidak bisa dipalsukan.</div>
+        <div class="teacher-panel" id="teacherPanel" style="display:none">
+          <h4>📋 Mode Pengajar — Kunci Jawaban</h4>
+          <table class="teacher-table" id="teacherTable"></table>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px" id="reviewSolutions">
+      <span class="tag">PEMBAHASAN LENGKAP</span>
+      <div id="solContent"></div>
+    </div>
+  </div>
+
+</section>
+
+<div class="footbar"></div>
+<footer>Bina Insani — Green &amp; Yellow · Alat belajar kriptografi terapan. RSA disederhanakan untuk demonstrasi akademik.</footer>
+</div>
+
+<script>
+/* ===================== CORE RSA ENGINE ===================== */
+const modpow=(b,e,m)=>{b=BigInt(b);e=BigInt(e);m=BigInt(m);b%=m;let r=1n;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n;}return r;};
+const CA={n:187n,e:7n,d:23n}, USER={n:143n,e:7n,d:103n}, BANK={n:221n,e:5n,d:77n};
+const toyHash=s=>{let t=0;for(const c of String(s))t+=c.charCodeAt(0);return BigInt((t%139)+2);};
+const rupiah=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const _gcd=(a,b)=>{while(b){[a,b]=[b,a%b];}return a;};
+const _modinv=(a,m)=>{a=((a%m)+m)%m;for(let x=1;x<m;x++)if((a*x)%m===1)return x;return null;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ===================== TABS ===================== */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+});
+document.querySelectorAll('.acc .head').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+
+/* ===================== WORKED EXAMPLE ===================== */
+const _S=Number(modpow(10n,23n,187n)), _V=Number(modpow(BigInt(_S),7n,187n));
+const EXSTEPS=[
+  {tag:'LANGKAH 1 · PEMILIHAN PRIMA',t:'Pilih dua bilangan prima',f:'p = 17 ,  q = 11',why:'CA memilih dua prima rahasia. Keamanan RSA bersandar pada sulitnya memfaktorkan n = p×q kembali menjadi p dan q.',v:'p = 17, q = 11'},
+  {tag:'LANGKAH 2 · MODULUS',t:'Hitung modulus n',f:'n = p × q = 17 × 11',why:'n menjadi bagian dari kunci publik maupun privat. Semua operasi mod memakai n ini.',v:'n = 187'},
+  {tag:'LANGKAH 3 · TOTIENT',t:'Hitung totient φ(n)',f:'φ(n) = (p−1)(q−1) = 16 × 10',why:'φ(n) dipakai untuk mencari kunci privat d. Nilainya harus dirahasiakan.',v:'φ(n) = 160'},
+  {tag:'LANGKAH 4 · KUNCI PUBLIK & PRIVAT',t:'Pilih e, cari d',f:'e = 7 ,  d × 7 ≡ 1 (mod 160)',why:'e dipilih coprime dengan φ. d adalah invers modular e. Karena 23 × 7 = 161 dan 161 mod 160 = 1, maka d = 23.',v:'e = 7 (publik) ,  d = 23 (privat)'},
+  {tag:'LANGKAH 5 · HASH PESAN',t:'Hash identitas → nilai pendek',f:'H(m) = 10',why:'Pesan diringkas menjadi nilai hash. Yang ditandatangani adalah hash-nya agar ringkas dan aman.',v:'H(m) = 10'},
+  {tag:'LANGKAH 6 · TANDA TANGAN CA',t:'CA menandatangani dengan kunci privat',f:'S = H(m)ᵈ mod n = 10²³ mod 187',why:'CA memakai kunci PRIVAT (d=23). Hanya CA yang bisa menghasilkan nilai S ini.',v:'S = '+_S},
+  {tag:'LANGKAH 7 · VERIFIKASI',t:'Penerima memverifikasi dengan kunci publik',f:`${_S}⁷ mod 187`,why:`Siapa pun bisa memverifikasi dengan kunci PUBLIK (e=7). Hasil ${_V} sama dengan H(m) = 10 → sertifikat VALID dan belum diretas.`,v:`${_S}⁷ mod 187 = ${_V}  =  H(m) = 10  →  VALID ✓`,final:true},
+];
+let exIdx=0;
+function renderEx(){
+  const bars=document.getElementById('exBars'); bars.innerHTML='';
+  EXSTEPS.forEach((_,i)=>{const b=document.createElement('div');b.className='b'+(i<exIdx?' done':i===exIdx?' cur':'');bars.appendChild(b);});
+  const s=EXSTEPS[exIdx];
+  document.getElementById('exCard').innerHTML=`<div class="etag">${s.tag}</div><h3>${s.t}</h3><div class="formula">${s.f}</div><div class="why">${s.why}</div><div class="val${s.final?' final':''}">${s.v}</div>`;
+  document.getElementById('exPrev').disabled=exIdx===0;
+  document.getElementById('exNext').disabled=exIdx===EXSTEPS.length-1;
+}
+document.getElementById('exNext').onclick=()=>{if(exIdx<EXSTEPS.length-1){exIdx++;renderEx();}};
+document.getElementById('exPrev').onclick=()=>{if(exIdx>0){exIdx--;renderEx();}};
+document.getElementById('exReset').onclick=()=>{exIdx=0;renderEx();};
+renderEx();
+
+/* ===================== CERT TAB ===================== */
+let currentCert=null;
+document.getElementById('seeKeys').onclick=()=>{const k=document.getElementById('caKeys');k.style.display='block';k.innerHTML=`<b>Kunci CA (RSA)</b>\np = 17 , q = 11 ,  n = 187 ,  φ(n) = 160\ne = 7 (publik)  |  d = 23 (privat)\ncek: 7 × 23 = 161 ,  161 mod 160 = 1  ✓`;};
+document.getElementById('genCert').onclick=()=>{
+  const id=document.getElementById('identity').value.trim()||'UserA';
+  const payload=`${id}|e=${USER.e}|n=${USER.n}`;
+  const h=toyHash(payload),S=modpow(h,CA.d,CA.n),v=modpow(S,CA.e,CA.n),ok=v===h;
+  currentCert={identity:id,e:USER.e,n:USER.n,sigCA:S,hCA:h};
+  document.getElementById('certOut').innerHTML=`<b>Hashing identitas</b>\nH(m) = ${h}\n\n<b>Tanda tangan CA</b>\nS = H(m)^d mod n = ${h}^23 mod 187 = ${S}\n\n<b>Verifikasi</b>\nS^e mod n = ${S}^7 mod 187 = ${v}\n${v} ${ok?'=':'≠'} ${h}  →  ${ok?'VALID ✓':'INVALID ✗'}`;
+  document.getElementById('certBox').innerHTML=`<div class="cert"><div class="sl"><span>DIGITAL CERTIFICATE</span><span class="stamp">CA SIGNED</span></div>Identity   : ${id}\nPublic Key : ( e=${USER.e}, n=${USER.n} )\nH(identity): ${h}\nSignature  : ${S}\nIssuer     : Bina Insani CA</div>`;
+};
+
+/* ===================== PAY TAB ===================== */
+document.querySelectorAll('[data-nominal]').forEach(b=>b.onclick=()=>{document.getElementById('nominal').value=b.dataset.nominal;});
+const con=document.getElementById('console');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function logLine(html,cls=''){const l=document.createElement('div');l.innerHTML=`<span class="prompt">$</span> <span class="${cls}">${html}</span>`;con.appendChild(l);con.scrollTop=con.scrollHeight;}
+function setStep(n,state){const s=document.querySelector(`.step[data-step="${n}"]`);s.classList.remove('run','pass','fail');if(state)s.classList.add(state);s.querySelector('.ico').textContent=(state==='pass')?'✓':(state==='fail')?'✗':n;}
+document.getElementById('clearLog').onclick=()=>{con.innerHTML='<span class="prompt">$</span> <span class="dim">menunggu transaksi…</span>';[1,2,3,4,5].forEach(n=>setStep(n,null));document.getElementById('result').className='result';};
+document.getElementById('runPay').onclick=async()=>{
+  const btn=document.getElementById('runPay');btn.disabled=true;
+  con.innerHTML='';[1,2,3,4,5].forEach(n=>setStep(n,null));
+  const res=document.getElementById('result');res.className='result';
+  if(!currentCert){document.getElementById('genCert').click();logLine('sertifikat otomatis di-generate untuk "UserA"','warn');await sleep(400);}
+  const card=BigInt(document.getElementById('cardData').value||'45');
+  const nominal=Math.max(1,parseInt(document.getElementById('nominal').value||'0'));
+  const threshold=Math.max(1,parseInt(document.getElementById('threshold').value||'0'));
+  const mitm=document.getElementById('mitm').checked;
+  if(card<2n||card>220n){logLine('ERROR: data kartu harus 2..220','err');btn.disabled=false;return;}
+  logLine(`memulai transaksi: nominal ${rupiah(nominal)}, data kartu ${card}`,'dim');await sleep(350);
+  const C=modpow(card,BANK.e,BANK.n),hMsg=toyHash(nominal),S=modpow(hMsg,USER.d,USER.n);
+  logLine(`[klien] enkripsi data: C = ${card}^5 mod 221 = <b>${C}</b>`);
+  logLine(`[klien] hash nominal : H = ${hMsg}`);
+  logLine(`[klien] tanda tangan : S = H^d mod n = ${hMsg}^103 mod 143 = <b>${S}</b>`);await sleep(450);
+  const nominalRecv=mitm?nominal+1:nominal;
+  if(mitm)logLine(`⚠ MITM: nominal diubah ${rupiah(nominal)} → ${rupiah(nominalRecv)}`,'warn');
+  logLine(`mengirim paket {C, S, Sertifikat} ke server bank…`,'dim');await sleep(450);
+  let verdict='valid',reason='Transaksi sah';
+  setStep(1,'run');logLine('Verifying Certificate (CA)…');await sleep(500);
+  const certCheck=modpow(currentCert.sigCA,CA.e,CA.n),certOK=certCheck===currentCert.hCA;
+  if(certOK){setStep(1,'pass');logLine(`  ↳ S^e mod n = ${certCheck} = H(identitas) ✓`,'ok');}
+  else{setStep(1,'fail');logLine('  ↳ sertifikat tidak valid','err');verdict='reject';reason='Sertifikat CA tidak valid';}
+  await sleep(350);
+  if(verdict==='valid'){setStep(2,'run');await sleep(350);setStep(2,'pass');logLine(`Extract Public Key: ( e=${currentCert.e}, n=${currentCert.n} ) ✓`,'ok');await sleep(300);}
+  if(verdict==='valid'){
+    setStep(3,'run');logLine('Verifying Signature…');await sleep(550);
+    const hRec=modpow(S,currentCert.e,currentCert.n),hExp=toyHash(nominalRecv),intOK=hRec===hExp;
+    if(intOK){setStep(3,'pass');logLine(`  ↳ S^e mod n = ${hRec} = H(nominal) ✓`,'ok');}
+    else{setStep(3,'fail');logLine(`  ↳ ${hRec} ≠ ${hExp} — Data Validation Failed`,'err');verdict='reject';reason='Integritas gagal (MITM)';}
+    await sleep(350);
+  }
+  if(verdict==='valid'){setStep(4,'run');logLine('Decrypting card data…');await sleep(450);const dec=modpow(C,BANK.d,BANK.n);setStep(4,'pass');logLine(`  ↳ C^d mod n = ${C}^77 mod 221 = <b>${dec}</b>  ✓`,'ok');await sleep(350);}
+  if(verdict==='valid'){
+    setStep(5,'run');logLine('Running anti-fraud checks…');await sleep(500);
+    if(nominalRecv>threshold){setStep(5,'fail');logLine(`  ↳ FRAUD DETECTED: ${nominalRecv} > batas ${rupiah(threshold)}`,'err');verdict='reject';reason=`Anomali/Fraud — ${rupiah(nominalRecv)}`;}
+    else{setStep(5,'pass');logLine(`  ↳ nominal ${rupiah(nominalRecv)} dalam batas ✓`,'ok');}
+    await sleep(300);
+  } else setStep(5,null);
+  logLine('────────────────────────','dim');
+  if(verdict==='valid'){logLine('TRANSACTION VALID ✓','ok');res.className='result valid show';res.innerHTML=`<span class="big">✓</span><div>TRANSAKSI VALID<small>${rupiah(nominalRecv)}</small></div>`;}
+  else{logLine('TRANSACTION REJECTED ✗','err');res.className='result reject show';res.innerHTML=`<span class="big">✗</span><div>TRANSAKSI DITOLAK<small>${reason}</small></div>`;}
+  btn.disabled=false;
+};
+
+/* ===================== FREE PRACTICE ===================== */
+const FREE_PAIRS_D=[[5,11],[5,13],[7,11],[7,13],[11,13],[7,17],[11,17],[13,17],[13,19],[11,19]];
+const FREE_PAIRS_V=[[5,11],[5,13],[7,11],[7,13],[5,17],[7,17]];
+const FREE_E=[3,5,7,11,13], VER_E=[3,5,7];
+
+function pickFindD(r=Math){
+  const rp=r===Math?pick:a=>a[Math.floor(r.next()*a.length)];
+  const re=r===Math?pick:a=>a[Math.floor(r.next()*a.length)];
+  let p,q,phi,e,d;
+  for(let t=0;t<30;t++){
+    [p,q]=rp(FREE_PAIRS_D);phi=(p-1)*(q-1);
+    const ve=FREE_E.filter(v=>v<phi&&_gcd(v,phi)===1);
+    if(!ve.length)continue;
+    e=re(ve);d=_modinv(e,phi);
+    if(d&&d!==e&&d>2)break;
+    d=null;
+  }
+  if(!d)return null;
+  const n=p*q;
+  return {type:'findD',p,q,n,phi,e,answer:d,title:'Cari Kunci Privat (d)',
+    body:`CA ingin membuat pasang kunci RSA dengan:<br>• p = <b>${p}</b>, q = <b>${q}</b><br>• Kunci publik: e = <b>${e}</b><br><br>Tentukan nilai <b>d</b> (kunci privat) sehingga:<br><span style="font-family:var(--mono);background:#f5f9f6;border-radius:6px;padding:3px 8px">e × d ≡ 1 (mod φ(n))</span>`,
+    hints:[`Langkah 1: hitung n = ${p} × ${q} = <b>${n}</b>`,`Langkah 2: hitung φ(n) = (${p}−1)(${q}−1) = <b>${phi}</b>`,`Langkah 3: coba d = 1, 2, 3, … sampai (${e} × d) mod ${phi} = 1.`],
+    solution:`n = ${n} ,  φ(n) = ${phi}<br>Cari d: ${e} × d ≡ 1 (mod ${phi})  →  d = <b>${d}</b><br>Cek: ${e} × ${d} = ${e*d} ,  ${e*d} mod ${phi} = <b>${(e*d)%phi}</b>  ✓`};
+}
+
+function sqmulSteps(S,e,n){
+  const s1=S%n, s2=(s1*s1)%n, lines=[];
+  lines.push(`S¹ = ${s1}`);
+  lines.push(`S² = ${s1}² mod ${n} = ${s2}`);
+  if(e===3){const r=(s2*s1)%n;lines.push(`S³ = S² × S¹ mod ${n} = ${s2} × ${s1} mod ${n} = ${r}`);}
+  else if(e===5){const s4=(s2*s2)%n,r=(s4*s1)%n;lines.push(`S⁴ = (S²)² mod ${n} = ${s4}`);lines.push(`S⁵ = S⁴ × S¹ mod ${n} = ${s4} × ${s1} mod ${n} = ${r}`);}
+  else if(e===7){const s4=(s2*s2)%n,r=((s4*s2)%n*s1)%n;lines.push(`S⁴ = (S²)² mod ${n} = ${s4}`);lines.push(`S⁷ = S⁴ × S² × S¹ mod ${n} = ${s4} × ${s2} × ${s1} mod ${n} = ${r}`);}
+  return lines;
+}
+
+function pickVerify(r=Math){
+  const rp=r===Math?pick:a=>a[Math.floor(r.next()*a.length)];
+  const ri=r===Math?(a,b)=>a+Math.floor(Math.random()*(b-a+1)):(a,b)=>a+Math.floor(r.next()*(b-a+1));
+  let p,q,phi,e,d,H,S;
+  for(let t=0;t<30;t++){
+    [p,q]=rp(FREE_PAIRS_V);phi=(p-1)*(q-1);
+    const ve=VER_E.filter(v=>v<phi&&_gcd(v,phi)===1);
+    if(!ve.length)continue;
+    e=rp(ve);d=_modinv(e,phi);if(!d)continue;
+    const n=p*q;H=ri(5,Math.floor(n/2));
+    S=Number(modpow(BigInt(H),BigInt(d),BigInt(n)));
+    if(S!==H){break;}
+    S=null;
+  }
+  if(!S)return null;
+  const n=p*q;
+  const steps=sqmulSteps(S,e,n);
+  return {type:'verify',p,q,n,phi,e,d,H,S,answer:H,title:'Verifikasi Tanda Tangan RSA',
+    body:`Penerima mendapat tanda tangan <b>S = ${S}</b>.<br>Kunci publik pengirim: e = <b>${e}</b> , n = <b>${n}</b> (p=${p}, q=${q}).<br><br>Hitung nilai verifikasi:<br><span style="font-family:var(--mono);background:#f5f9f6;border-radius:6px;padding:3px 8px;display:inline-block;margin-top:4px">R = S<sup>${e}</sup> mod n = ${S}<sup>${e}</sup> mod ${n}</span><br><br>Berapa nilai R?`,
+    hints:[`Rumus verifikasi RSA: R = S^e mod n = ${S}^${e} mod ${n}`,`Gunakan square-and-multiply (pangkat biner ${e} = (${e.toString(2)})₂):\n${steps.slice(0,-1).join('\n')}`,`Kalikan pangkat yang relevan, ambil mod ${n} di tiap langkah.`],
+    solution:`R = ${S}^${e} mod ${n} = <b>${H}</b><br><br>Square-and-multiply:<br>${steps.join('<br>')}<br><br>Tanda tangan <b>VALID</b>: R = ${H} cocok dengan hash asli pesan.`};
+}
+
+function pickDecision(r=Math){
+  const ri=r===Math?pick:a=>a[Math.floor(r.next()*a.length)];
+  const rn=r===Math?Math.random:()=>r.next();
+  const THRESH=ri([5_000_000,10_000_000,20_000_000]);
+  const scenarios=[
+    ()=>{const nom=ri([50_000,100_000,250_000,500_000,1_500_000,3_000_000]);return{certOK:true,sigOK:true,nominal:nom,status:'VALID',reason:`Semua pilar lolos & nominal ${rupiah(nom)} < batas ${rupiah(THRESH)}.`};},
+    ()=>{const nom=ri([50_000_000,100_000_000,250_000_000,999_999_999]);return{certOK:true,sigOK:true,nominal:nom,status:'REJECTED',reason:`Nominal ${rupiah(nom)} jauh melebihi batas anti-fraud ${rupiah(THRESH)} → ditolak sebagai anomali.`};},
+    ()=>{const nom=ri([100_000,500_000,2_000_000]);return{certOK:true,sigOK:false,nominal:nom,status:'REJECTED',reason:'Pilar Integritas dilanggar: tanda tangan tidak cocok → kemungkinan MITM (data diubah di tengah jalan).'};},
+    ()=>{const nom=ri([200_000,750_000,1_200_000]);return{certOK:false,sigOK:true,nominal:nom,status:'REJECTED',reason:'Pilar Autentikasi runtuh: sertifikat CA tidak valid → identitas tidak dapat dipercaya.'};}
+  ];
+  const sc=ri(scenarios)();
+  return{type:'decision',...sc,threshold:THRESH,answer:sc.status,title:'Putuskan: Valid atau Tolak?',
+    body:`Bank menerima transaksi:<br>• Nominal: <b>${rupiah(sc.nominal)}</b> (batas: ${rupiah(THRESH)})<br>• Verifikasi Sertifikat CA: <b>${sc.certOK?'✓ BERHASIL':'✗ GAGAL'}</b><br>• Verifikasi Tanda Tangan: <b>${sc.sigOK?'✓ COCOK':'✗ TIDAK COCOK'}</b><br><br>Apa keputusan bank?`,
+    hints:['Periksa berurutan: Autentikasi → Integritas → Kerahasiaan → Anti-fraud.','Trust Chain: jika SATU pilar gagal → seluruh transaksi langsung DITOLAK.',sc.certOK&&sc.sigOK?`Kedua pilar kriptografi lolos. Periksa apakah nominal ${rupiah(sc.nominal)} dalam batas.`:!sc.certOK?'Sertifikat CA GAGAL → pilar Autentikasi runtuh → tolak.':'Tanda tangan TIDAK COCOK → pilar Integritas dilanggar → tolak.'],
+    solution:`Keputusan: <b>${sc.status}</b>.<br>${sc.reason}`};
+}
+
+const FREE_GENS=[pickFindD,pickVerify,pickDecision];
+let curGen='any',curProb=null,freeHintIdx=0,freeAnswered=false,freeScore={c:0,t:0};
+
+function gradeChoice(val){checkFree(val);}
+function checkFree(given){
+  if(!curProb||freeAnswered)return;
+  const ok=curProb.type==='decision'?(given===curProb.answer):(parseInt(given,10)===Number(curProb.answer));
+  freeAnswered=true;freeScore.t++;if(ok)freeScore.c++;
+  document.getElementById('freeScore').textContent=`Skor: ${freeScore.c} / ${freeScore.t}`;
+  const fb=document.getElementById('fb');fb.className='fb show '+(ok?'ok':'bad');
+  fb.innerHTML=ok?'✓ Benar!':'✗ Belum tepat. Gunakan Petunjuk, atau buka Lihat Penyelesaian.';
+}
+document.querySelectorAll('.ptype').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ptype').forEach(x=>x.classList.remove('active'));b.classList.add('active');curGen=b.dataset.gen;newFreeProb();});
+function newFreeProb(){
+  freeAnswered=false;freeHintIdx=0;
+  document.getElementById('fb').className='fb';
+  document.getElementById('hintbox').className='box hintbox';
+  document.getElementById('solbox').className='box solbox';
+  const gen=curGen==='any'?pick(FREE_GENS):FREE_GENS[Number(curGen)];
+  curProb=gen();if(!curProb){curProb=pickFindD();}
+  const p=document.getElementById('prob');
+  const input=curProb.type==='decision'?`<div class="choices"><button class="btn btn-primary" onclick="gradeChoice('VALID')">VALID</button><button class="btn btn-ghost" onclick="gradeChoice('REJECTED')">REJECTED</button></div>`:`<div class="row"><input type="number" id="ansInput" placeholder="jawabanmu…" style="max-width:180px"><button class="btn btn-primary" id="btnCheck">Periksa</button></div>`;
+  p.innerHTML=`<div class="ptitle">${curProb.title}</div><div class="pbody">${curProb.body}</div>${input}`;
+  if(curProb.type!=='decision'){const btn=document.getElementById('btnCheck');btn.onclick=()=>checkFree(document.getElementById('ansInput').value);document.getElementById('ansInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkFree(e.target.value);});}
+}
+document.getElementById('btnHint').onclick=()=>{if(!curProb)return;freeHintIdx=Math.min(freeHintIdx+1,curProb.hints.length);const box=document.getElementById('hintbox');box.className='box hintbox show';box.innerHTML='<b>💡 Petunjuk:</b><ul>'+curProb.hints.slice(0,freeHintIdx).map(h=>`<li>${h.replace(/\n/g,'<br>')}</li>`).join('')+'</ul>'+(freeHintIdx<curProb.hints.length?'<div style="font-size:12px;opacity:.7;margin-top:5px">Klik lagi untuk petunjuk berikutnya…</div>':'');};
+document.getElementById('btnSol').onclick=()=>{if(!curProb)return;const box=document.getElementById('solbox');box.className='box solbox show';box.innerHTML='<b>📖 Penyelesaian:</b><br>'+curProb.solution;};
+document.getElementById('btnNew').onclick=()=>newFreeProb();
+newFreeProb();
+
+/* ===================== NPM QUIZ ===================== */
+
+// Seeded XOR-shift RNG
+function mkRng(npm){
+  let s=0;
+  for(const c of String(npm).replace(/\D/g,'').padEnd(10,'0')){s=((s<<5)-s+c.charCodeAt(0))|0;}
+  s=(s^0xCAFEBABE)>>>0||1;
+  return{_s:s,
+    next(){let x=this._s;x^=x<<13;x^=x>>>17;x^=x<<5;this._s=x>>>0;return this._s/4294967295;},
+    int(a,b){return a+Math.floor(this.next()*(b-a+1));},
+    pick(arr){return arr[Math.floor(this.next()*arr.length)];},
+    bool(p){return this.next()<(p??0.5);}
+  };
+}
+
+// Problem generators that accept a seeded RNG
+function qFindD(rng){
+  let p,q,phi,e,d;
+  for(let t=0;t<40;t++){
+    [p,q]=rng.pick(FREE_PAIRS_D);phi=(p-1)*(q-1);
+    const ve=FREE_E.filter(v=>v<phi&&_gcd(v,phi)===1);
+    if(!ve.length)continue;
+    e=rng.pick(ve);d=_modinv(e,phi);
+    if(d&&d!==e&&d>2)break;d=null;
+  }
+  if(!d)return null;
+  const n=p*q;
+  return{type:'findD',p,q,n,phi,e,answer:d,title:'Cari Kunci Privat (d)',
+    badgeClass:'badge-findD',badgeText:'KUNCI RSA',
+    body:`Sebuah CA membuat kunci RSA dengan:<br>• p = <b>${p}</b> ,  q = <b>${q}</b><br>• Kunci publik: e = <b>${e}</b><br><br>Tentukan nilai kunci privat <b>d</b> sehingga:<br><code style="background:#f5f9f6;padding:3px 8px;border-radius:5px;font-size:13px">e × d ≡ 1 (mod φ(n))</code>`,
+    hints:[`<b>Langkah 1:</b> Hitung n = p × q = ${p} × ${q} = <span class="mono">${n}</span>`,`<b>Langkah 2:</b> Hitung φ(n) = (p−1)(q−1) = (${p}−1)(${q}−1) = <span class="mono">${phi}</span>`,`<b>Langkah 3:</b> Cari d sehingga <span class="mono">(${e} × d) mod ${phi} = 1</span>. Coba d = 1, 2, 3, … secara berurutan.`],
+    solution:`<b>n</b> = ${p} × ${q} = ${n}<br><b>φ(n)</b> = (${p}−1)(${q}−1) = ${phi}<br><b>Cari d:</b> (${e} × d) mod ${phi} = 1  →  d = <b>${d}</b><br><b>Verifikasi:</b> ${e} × ${d} = ${e*d} ,  ${e*d} mod ${phi} = <b>${(e*d)%phi}</b>  ✓`};
+}
+
+function qVerify(rng){
+  let p,q,phi,e,d,H,S;
+  for(let t=0;t<40;t++){
+    [p,q]=rng.pick(FREE_PAIRS_V);phi=(p-1)*(q-1);
+    const ve=VER_E.filter(v=>v<phi&&_gcd(v,phi)===1);
+    if(!ve.length)continue;
+    e=rng.pick(ve);d=_modinv(e,phi);if(!d)continue;
+    const n=p*q;H=rng.int(5,Math.floor(n*0.6));
+    S=Number(modpow(BigInt(H),BigInt(d),BigInt(n)));
+    if(S!==H&&S>1){break;}S=null;
+  }
+  if(!S)return null;
+  const n=p*q;
+  const steps=sqmulSteps(S,e,n);
+  return{type:'verify',p,q,n,phi,e,d,H,S,answer:H,title:'Verifikasi Tanda Tangan RSA',
+    badgeClass:'badge-verify',badgeText:'TANDA TANGAN',
+    body:`Penerima mendapat tanda tangan <b>S = ${S}</b>.<br>Kunci publik pengirim: e = <b>${e}</b> ,  n = <b>${n}</b> (p = ${p}, q = ${q}).<br><br>Hitung nilai verifikasi menggunakan kunci publik:<br><code style="background:#f5f9f6;padding:3px 8px;border-radius:5px;font-size:13px">R = S<sup>${e}</sup> mod n = ${S}<sup>${e}</sup> mod ${n}</code><br><br>Berapa nilai <b>R</b>?`,
+    hints:[`<b>Rumus verifikasi RSA:</b> R = S^e mod n = ${S}^${e} mod ${n}`,`<b>Square-and-multiply</b> (e = ${e} = (${e.toString(2)})₂):<br>${steps.slice(0,steps.length-1).map(s=>`<span class="mono">${s}</span>`).join('<br>')}`,`Kalikan pangkat yang sesuai bit '1' pada (${e.toString(2)})₂, lalu mod ${n} di tiap langkah.`],
+    solution:`R = ${S}^${e} mod ${n} = <b>${H}</b><br><br>Square-and-multiply:<br>${steps.map(s=>`<code style="background:#e3f0fb;padding:1px 6px;border-radius:4px">${s}</code>`).join('<br>')}<br><br>Tanda tangan <b>VALID</b>: R = ${H} cocok dengan hash asli pesan.`};
+}
+
+function qDecision(rng){
+  const THRESH=rng.pick([5_000_000,10_000_000,20_000_000]);
+  const scs=[
+    ()=>{const nom=rng.pick([50_000,100_000,250_000,500_000,1_500_000,3_000_000]);return{certOK:true,sigOK:true,nominal:nom,status:'VALID',reason:`Sertifikat CA sah ✓, tanda tangan cocok ✓, dan nominal ${rupiah(nom)} di bawah batas ${rupiah(THRESH)} ✓ — semua pilar lolos.`};},
+    ()=>{const nom=rng.pick([50_000_000,100_000_000,999_999_999]);return{certOK:true,sigOK:true,nominal:nom,status:'REJECTED',reason:`Sertifikat dan tanda tangan sah secara kriptografi, namun nominal ${rupiah(nom)} jauh melebihi batas anti-fraud ${rupiah(THRESH)}.`};},
+    ()=>{const nom=rng.pick([100_000,500_000,2_000_000]);return{certOK:true,sigOK:false,nominal:nom,status:'REJECTED',reason:'Pilar Integritas dilanggar: tanda tangan tidak cocok. Kemungkinan data diubah penyerang di tengah jalan (serangan MITM).'};},
+    ()=>{const nom=rng.pick([200_000,750_000,1_500_000]);return{certOK:false,sigOK:true,nominal:nom,status:'REJECTED',reason:'Pilar Autentikasi runtuh: sertifikat CA gagal diverifikasi. Identitas pengirim tidak bisa dipercaya.'};}
+  ];
+  const sc=rng.pick(scs)();
+  return{type:'decision',...sc,threshold:THRESH,answer:sc.status,title:'Putuskan: Valid atau Tolak?',
+    badgeClass:'badge-decision',badgeText:'KEPUTUSAN BANK',
+    body:`Bank menerima transaksi dengan data berikut:<br>• Nominal: <b>${rupiah(sc.nominal)}</b> (batas anti-fraud: ${rupiah(THRESH)})<br>• Verifikasi Sertifikat CA: <b>${sc.certOK?'✓ BERHASIL':'✗ GAGAL'}</b><br>• Verifikasi Tanda Tangan (Integritas): <b>${sc.sigOK?'✓ COCOK':'✗ TIDAK COCOK'}</b><br><br>Apakah bank <b>MENYETUJUI</b> atau <b>MENOLAK</b> transaksi ini?`,
+    hints:['Periksa pilar satu per satu sesuai urutan Trust Chain:<br>① Autentikasi (sertifikat CA) → ② Integritas (tanda tangan) → ③ Anti-Fraud (nominal).','Prinsip Trust Chain: jika <b>satu saja</b> pilar gagal → transaksi langsung DITOLAK, tidak perlu periksa sisanya.',!sc.certOK?'Sertifikat CA GAGAL → pilar Autentikasi runtuh → jawaban sudah pasti REJECTED.':!sc.sigOK?'Tanda tangan TIDAK COCOK → pilar Integritas dilanggar → jawaban sudah pasti REJECTED.':`Kedua pilar kriptografi lolos. Bandingkan nominal ${rupiah(sc.nominal)} dengan batas ${rupiah(THRESH)}.`],
+    solution:`Keputusan: <b>${sc.status}</b>.<br><br>${sc.reason}`};
+}
+
+// Generate 5 questions deterministically from NPM
+function generateQuiz(npm){
+  const rng=mkRng(npm);
+  // Q1=findD, Q2=verify, Q3=decision, Q4&Q5 = seeded picks (cover remaining variety)
+  const typeMap=[qFindD,qVerify,qDecision,rng.bool(.55)?qFindD:qVerify, rng.bool(.55)?qVerify:qDecision];
+  return typeMap.map((gen,i)=>{
+    const q=gen(rng);
+    if(!q){// fallback
+      if(i<2)return qFindD(rng)||qVerify(rng);
+      return qDecision(rng);
+    }
+    return q;
+  });
+}
+
+// Submission code
+function genCode(npm,name,correct){
+  const mask=correct.map(b=>b?'1':'0').join('');
+  const score=correct.filter(Boolean).length;
+  const payload=`${npm}|${mask}|BIU-KRIPTO-2026`;
+  let h=2166136261>>>0;
+  for(const c of payload){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;}
+  const cs=h.toString(16).toUpperCase().padStart(8,'0').slice(0,6);
+  const nm=name?name.replace(/\s+/g,'_').substring(0,20):'';
+  return`BIU-KRIPTO-${npm}${nm?'-'+nm:''}-${score}dari5-${mask}-${cs}`;
+}
+
+/* ----- QUIZ STATE ----- */
+let QZ={npm:'',name:'',questions:[],idx:0,studentAnswers:[],correct:[],hintIdx:0,teacherMode:false};
+
+function quizShow(id){['quiz-idle','quiz-running','quiz-done'].forEach(x=>document.getElementById(x).style.display=x===id?'':'none');}
+
+document.getElementById('btnStartQuiz').onclick=()=>{
+  const npm=document.getElementById('quizNpm').value.trim();
+  const name=document.getElementById('quizName').value.trim();
+  const err=document.getElementById('quizStartErr');
+  if(!npm||!/\d{5,}/.test(npm)){err.style.display='';err.textContent='Masukkan NPM yang valid (minimal 5 digit angka).';return;}
+  err.style.display='none';
+  QZ={npm,name,questions:generateQuiz(npm),idx:0,studentAnswers:Array(5).fill(null),correct:Array(5).fill(false),hintIdx:0,teacherMode:document.getElementById('teacherMode').checked};
+  quizShow('quiz-running');
+  document.getElementById('qNpmLabel').textContent=npm;
+  renderQuestion();
+};
+
+document.getElementById('btnAbortQuiz').onclick=()=>{if(confirm('Batalkan kuis? Progres akan hilang.'))quizShow('quiz-idle');};
+
+function renderProgress(){
+  const el=document.getElementById('qProg'); el.innerHTML='';
+  for(let i=0;i<5;i++){
+    if(i>0){const ln=document.createElement('div');ln.className='line'+(i<=QZ.idx?' done':'');el.appendChild(ln);}
+    const d=document.createElement('div');
+    d.className='dot'+(i<QZ.idx?(QZ.correct[i]?' done':' wrong'):i===QZ.idx?' cur':'');
+    d.textContent=i<QZ.idx?(QZ.correct[i]?'✓':'✗'):(i+1);
+    el.appendChild(d);
+  }
+}
+
+function renderQuestion(){
+  renderProgress();
+  const q=QZ.questions[QZ.idx];
+  QZ.hintIdx=0;
+  document.getElementById('qCardNum').textContent=`SOAL ${QZ.idx+1} / 5`;
+  const badge=document.getElementById('qTypeBadge');
+  badge.className='qtypebadge '+q.badgeClass;
+  badge.textContent=q.badgeText;
+  document.getElementById('qBody').innerHTML=q.body;
+  document.getElementById('qNumLabel').textContent=QZ.idx+1;
+
+  // Answer area
+  const ansEl=document.getElementById('qAns');
+  if(q.type==='decision'){
+    ansEl.innerHTML=`<div class="q-choice-btns"><button class="btn btn-primary" onclick="submitQuizAnswer('VALID')">✓ VALID</button><button class="btn btn-ghost" onclick="submitQuizAnswer('REJECTED')">✗ REJECTED</button></div>`;
+  }else{
+    ansEl.innerHTML=`<div class="q-input-row"><input type="number" id="qInput" placeholder="Jawaban…"><button class="btn btn-primary" id="qSubmitBtn">Periksa Jawaban</button></div>`;
+    const inp=document.getElementById('qInput');
+    document.getElementById('qSubmitBtn').onclick=()=>submitQuizAnswer(inp.value);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')submitQuizAnswer(inp.value);});
+  }
+
+  // Reset feedback / hints
+  document.getElementById('qFb').className='qfb';
+  document.getElementById('qFb').innerHTML='';
+  document.getElementById('qHintArea').className='qhint-area';
+  document.getElementById('qHintInner').innerHTML='';
+  document.getElementById('qBtnNext').disabled=true;
+  document.getElementById('qBtnNext').textContent=QZ.idx<4?'Soal Berikutnya →':'Selesai & Lihat Hasil →';
+  // disable after answered
+  ansEl.querySelectorAll('button,input').forEach(el=>el.disabled=false);
+}
+
+function submitQuizAnswer(val){
+  const q=QZ.questions[QZ.idx];
+  if(QZ.studentAnswers[QZ.idx]!==null)return; // already answered
+  const ok=q.type==='decision'?(String(val)===q.answer):(parseInt(val,10)===Number(q.answer));
+  QZ.studentAnswers[QZ.idx]=String(val);
+  QZ.correct[QZ.idx]=ok;
+
+  // Show feedback
+  const fb=document.getElementById('qFb');
+  fb.className='qfb show '+(ok?'ok':'bad');
+  fb.innerHTML=ok?'✓ Benar! Jawaban kamu tepat.':'✗ Kurang tepat. Buka Petunjuk atau Lihat Solusi untuk memahami cara menjawab.';
+
+  // Disable answer inputs
+  document.getElementById('qAns').querySelectorAll('button,input').forEach(el=>el.disabled=true);
+
+  renderProgress();
+  document.getElementById('qBtnNext').disabled=false;
+}
+
+document.getElementById('qBtnHint').onclick=()=>{
+  const q=QZ.questions[QZ.idx];
+  QZ.hintIdx=Math.min(QZ.hintIdx+1,q.hints.length);
+  const area=document.getElementById('qHintArea'),inner=document.getElementById('qHintInner');
+  area.className='qhint-area show';
+  inner.innerHTML='<b>💡 Petunjuk:</b><ul>'+q.hints.slice(0,QZ.hintIdx).map(h=>`<li>${h}</li>`).join('')+'</ul>'+(QZ.hintIdx<q.hints.length?'<div style="margin-top:6px;font-size:12px;opacity:.7">Klik lagi untuk petunjuk berikutnya…</div>':'');
+};
+
+document.getElementById('qBtnSol').onclick=()=>{
+  const q=QZ.questions[QZ.idx];
+  const area=document.getElementById('qHintArea'),inner=document.getElementById('qHintInner');
+  area.className='qhint-area show';
+  inner.innerHTML=`<b>📖 Solusi Lengkap:</b><br><br>${q.solution}`;
+};
+
+document.getElementById('qBtnNext').onclick=()=>{
+  if(QZ.idx<4){QZ.idx++;renderQuestion();}
+  else{finishQuiz();}
+};
+
+function finishQuiz(){
+  quizShow('quiz-done');
+  const score=QZ.correct.filter(Boolean).length;
+  const pct=Math.round(score/5*100);
+  const hero=document.getElementById('doneHero');
+  hero.className='done-hero '+(pct>=80?'pass':pct>=60?'partial':'low');
+  document.getElementById('doneScore').textContent=`${score}/5`;
+  document.getElementById('doneLabel').textContent=pct>=80?'Sangat Baik! 🎉':pct>=60?'Cukup Baik 👍':'Perlu Latihan Lebih 💪';
+  document.getElementById('doneSub').textContent=`Skor ${pct}% · NPM ${QZ.npm}${QZ.name?' · '+QZ.name:''}`;
+
+  // Review table
+  const tbody=document.getElementById('reviewTable');
+  tbody.innerHTML=`<thead><tr><th>Soal</th><th>Tipe</th><th>Jawaban Kamu</th><th>Kunci</th><th>Status</th></tr></thead>`;
+  const tb=document.createElement('tbody');
+  QZ.questions.forEach((q,i)=>{
+    const tr=document.createElement('tr');
+    const ansDisplay=QZ.studentAnswers[i]??'(tidak dijawab)';
+    tr.innerHTML=`<td>Q${i+1}</td><td>${q.badgeText}</td><td style="font-family:var(--mono)">${ansDisplay}</td><td style="font-family:var(--mono);font-weight:700">${q.answer}</td><td><span class="${QZ.correct[i]?'badge-ok':'badge-bad'}">${QZ.correct[i]?'✓ BENAR':'✗ SALAH'}</span></td>`;
+    tb.appendChild(tr);
+  });
+  tbody.appendChild(tb);
+
+  // Submission code
+  const code=genCode(QZ.npm,QZ.name,QZ.correct);
+  document.getElementById('doneCode').textContent=code;
+
+  // Teacher mode
+  const tp=document.getElementById('teacherPanel');
+  if(QZ.teacherMode){
+    tp.style.display='';
+    const tt=document.getElementById('teacherTable');
+    tt.innerHTML='';
+    QZ.questions.forEach((q,i)=>{
+      const tr=document.createElement('tr');
+      let detail='';
+      if(q.type==='findD')detail=`n=${q.n}, φ=${q.phi}, e=${q.e} → d=<b>${q.answer}</b>`;
+      else if(q.type==='verify')detail=`S=${q.S}, e=${q.e}, n=${q.n} → R=<b>${q.answer}</b>`;
+      else detail=`certOK=${q.certOK}, sigOK=${q.sigOK}, nom=${rupiah(q.nominal)} → <b>${q.answer}</b>`;
+      tr.innerHTML=`<td>Q${i+1}</td><td>${detail}</td>`;
+      tt.appendChild(tr);
+    });
+  } else tp.style.display='none';
+
+  // Solutions
+  const solDiv=document.getElementById('solContent');
+  solDiv.innerHTML=QZ.questions.map((q,i)=>`
+    <div style="margin-bottom:18px;padding:14px;border:1px solid var(--ln);border-radius:10px;background:#fff">
+      <div style="font-size:12px;font-weight:800;color:var(--mut);margin-bottom:6px">SOAL ${i+1} · ${q.badgeText} · <span class="${QZ.correct[i]?'badge-ok':'badge-bad'}">${QZ.correct[i]?'✓ BENAR':'✗ SALAH'}</span></div>
+      <div style="font-size:13.5px;color:var(--GD);font-weight:700;margin-bottom:4px">${q.title}</div>
+      <div style="font-size:13px;color:#36433b">${q.solution}</div>
+    </div>`).join('');
+}
+
+document.getElementById('btnCopyCode').onclick=()=>{
+  const code=document.getElementById('doneCode').textContent;
+  navigator.clipboard.writeText(code).then(()=>{document.getElementById('btnCopyCode').textContent='✓ Tersalin!';setTimeout(()=>{document.getElementById('btnCopyCode').textContent='📋 Salin Kode';},2000);});
+};
+document.getElementById('btnRetake').onclick=()=>{quizShow('quiz-idle');};
+
+/* ===== init ===== */
+document.getElementById('genCert').click();
+</script>
+</body>
+</html>
